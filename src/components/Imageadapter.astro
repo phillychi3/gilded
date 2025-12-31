@@ -1,0 +1,131 @@
+---
+import { Image } from "astro:assets";
+import path from "node:path";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: string | ImageMetadata;
+  alt: string;
+  width?: number;
+  height?: number;
+  class?: string;
+  loading?: "lazy" | "eager";
+  decoding?: "async" | "sync" | "auto";
+  quality?: number;
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  class: className,
+  loading = "lazy",
+  decoding = "auto",
+  quality,
+  ...rest
+} = Astro.props;
+
+const isImportedImage = typeof src === "object";
+const isHttpUrl =
+  typeof src === "string" &&
+  (src.startsWith("http://") || src.startsWith("https://"));
+const isPublicPath = typeof src === "string" && src.startsWith("/");
+const isAssetPath = typeof src === "string" && !isHttpUrl && !isPublicPath;
+
+let importedImage;
+let debugInfo = { imagePath: "", availableKeys: [] as string[] };
+
+if (isAssetPath) {
+  try {
+    const images = import.meta.glob<ImageMetadata>("../assets/**", {
+      import: "default",
+    });
+
+    const cleanSrc = src.replace(/^(\.\.\/)+assets\/|^assets\//, "");
+
+    let normalizedPath = path
+      .normalize(path.join("../assets", cleanSrc))
+      .replace(/\\/g, "/");
+
+    debugInfo.imagePath = normalizedPath;
+    debugInfo.availableKeys = Object.keys(images);
+
+    const file = images[normalizedPath];
+    if (file) {
+      importedImage = await file();
+    } else {
+      console.warn(`Image not found in glob results: ${normalizedPath}`);
+      console.warn("Available images:", Object.keys(images));
+    }
+  } catch (error) {
+    console.error(`Failed to import image: ${src}`, error);
+  }
+}
+---
+
+{
+  isImportedImage && (
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      class={className}
+      loading={loading}
+      decoding={decoding}
+      quality={quality}
+      {...rest}
+    />
+  )
+}
+
+{
+  importedImage && (
+    <Image
+      src={importedImage}
+      alt={alt}
+      width={width}
+      height={height}
+      class={className}
+      loading={loading}
+      decoding={decoding}
+      quality={quality}
+      {...rest}
+    />
+  )
+}
+
+{
+  (isHttpUrl || isPublicPath) && (
+    <img
+      src={src as string}
+      alt={alt}
+      width={width}
+      height={height}
+      class={className}
+      loading={loading}
+      decoding={decoding}
+      {...rest}
+    />
+  )
+}
+
+{
+  !isImportedImage && !importedImage && !isHttpUrl && !isPublicPath && (
+    <div
+      class="bg-gray-200 dark:bg-gray-700 p-4"
+      style={`width: ${width}px; min-height: ${height}px;`}
+    >
+      <p class="text-gray-500 dark:text-gray-400 text-sm mb-2">
+        Image not found: {src}
+      </p>
+      <details class="text-xs text-gray-600 dark:text-gray-500">
+        <summary class="cursor-pointer">Debug Info</summary>
+        <pre class="mt-2 overflow-auto">
+          {JSON.stringify(debugInfo, null, 2)}
+        </pre>
+      </details>
+    </div>
+  )
+}

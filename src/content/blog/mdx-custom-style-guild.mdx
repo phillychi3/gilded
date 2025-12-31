@@ -1,0 +1,342 @@
+---
+title: "MDX Custom Markdown Components Guide"
+description: "Comprehensive guide to all custom markdown extensions and component usage"
+pubDate: "Jul 08 2022"
+---
+
+import ImageGrid from "../../components/ImageGrid.astro";
+import FullpageImage from "../../components/FullpageImage.astro";
+import FullpageImageContent from "../../components/FullpageImageContent.astro";
+import ImageRight from "../../components/ImageRight.astro";
+import ImageLeft from "../../components/ImageLeft.astro";
+import ImgGallery from "../../components/ImgGallery.astro";
+import ContentBlock from "../../components/Content.astro";
+
+# MDX Custom Markdown Components Showcase
+
+This guide demonstrates all available custom markdown extensions and MDX components. MDX combines the simplicity of Markdown with the power of React components.
+
+---
+
+## 1. Gallery (Image Carousel with Directives)
+
+Create responsive image galleries using the `:::gallery` directive. This component provides an interactive carousel experience.
+
+### Syntax
+
+```markdown
+:::gallery
+image-url-1
+image-url-2
+![Alt text](image-url-3 "Image Title")
+:::
+```
+
+### Example
+
+:::gallery
+https://loremflickr.com/1920/1080/city?4
+https://loremflickr.com/640/480/city?2
+https://loremflickr.com/640/480/city?3
+![City View](https://loremflickr.com/640/480/city?4 "Beautiful City")
+![Urban Landscape](https://loremflickr.com/640/480/city?5 "Urban Scene")
+:::
+
+---
+
+## Admonition Components
+
+Admonitions (also called callouts or alerts) help highlight important information. Each type has a distinct color scheme and icon.
+
+### Available Types
+
+#### Note
+
+Use for neutral information that deserves attention.
+
+:::note
+**Note:** This highlights information that users should take into account, even when skimming. Great for additional context or related information.
+:::
+
+#### Tip
+
+Use for helpful suggestions or best practices.
+
+:::tip
+**Pro Tip:** Optional information to help users be more successful. Use this for shortcuts, efficiency tips, or expert recommendations.
+:::
+
+#### Important
+
+Use for critical information that requires immediate attention.
+
+:::important
+**Important:** Crucial information that directly impacts the user's workflow or results. Missing this could lead to errors or suboptimal outcomes.
+:::
+
+#### Warning
+
+Use for potential issues or cautionary information.
+
+:::warning
+**Warning:** Information about potential risks or complications. Users should proceed with caution and awareness of possible consequences.
+:::
+
+#### Caution
+
+Use for serious warnings about dangerous actions.
+
+:::caution
+**Caution:** Critical warnings about actions that could cause data loss, security issues, or system problems. Users must read this before proceeding.
+:::
+
+### Syntax
+
+```markdown
+:::note
+Your note content here
+:::
+
+:::tip
+Your tip content here
+:::
+```
+
+---
+
+## 2. ImageGrid (Responsive Grid Layout)
+
+Create organized grid layouts using the `:::imagegrid` directive. Perfect for portfolios, product galleries, or photo collections.
+
+### Features
+
+- **Auto-Responsive**: 3 columns (desktop) → 2 columns (tablet) → 1 column (mobile)
+- **Equal Heights**: All images normalized to same height
+- **Gap Spacing**: Consistent spacing between images
+- **Lazy Loading**: Images load as user scrolls
+
+### Syntax
+
+```markdown
+:::imagegrid
+image-url-1
+image-url-2
+image-url-3
+image-url-4
+:::
+```
+
+### Example
+
+:::imagegrid
+https://loremflickr.com/640/480/forest?1
+https://loremflickr.com/640/480/forest?2
+https://loremflickr.com/640/480/forest?3
+https://loremflickr.com/640/480/forest?4
+https://loremflickr.com/640/480/forest?5
+https://loremflickr.com/640/480/forest?6
+:::
+
+---
+
+## 3. FullpageImage (Full-Width Image Component)
+
+Create dramatic full-width images using the MDX component. This stretches images across the entire viewport.
+
+### Syntax
+
+```jsx
+<FullpageImage src="image-url" alt="Descriptive alt text" />
+```
+
+### Props
+
+- **src** (required): Image URL or path
+- **alt** (required): Alternative text for accessibility
+
+### Features
+
+- **Edge-to-Edge**: Spans full browser width
+- **Responsive**: Maintains aspect ratio
+- **High Impact**: Creates visual emphasis
+- **Seamless Integration**: Flows naturally with content
+
+### Example
+
+<FullpageImage
+  src="https://loremflickr.com/1200/600/mountain"
+  alt="Majestic mountain landscape at sunset"
+/>
+
+### Usage Tips
+
+- Use high-resolution images (1920px+ width)
+- Best for landscape-oriented photos
+- Ideal for section breaks or hero images
+- Ensure proper alt text for accessibility
+
+---
+
+## 4. FullpageImageContent (Full-Width Image with Text Overlay)
+
+Combine stunning visuals with text using the FullpageImageContent component. The image automatically darkens to ensure text readability.
+
+### Syntax
+
+```jsx
+<FullpageImageContent src="image-url" alt="Descriptive alt text">
+  <h1>Your Heading</h1>
+  <p>Your content here</p>
+</FullpageImageContent>
+```
+
+### Props
+
+- **src** (required): Image URL or path
+- **alt** (required): Alternative text
+- **children** (required): Text content or HTML elements
+
+### Features
+
+- **Auto Darkening**: 40% opacity overlay for readability
+- **Centered Content**: Vertically and horizontally centered
+- **HTML Support**: Use any HTML or React components inside
+- **Responsive Text**: Scales properly on all devices
+
+### Example
+
+<FullpageImageContent
+  src="https://loremflickr.com/1200/600/beach"
+  alt="Peaceful beach at sunset"
+>
+  <h1>Welcome to Paradise</h1>
+  <p>
+    Experience the serene beauty of pristine beaches and crystal-clear waters.
+  </p>
+</FullpageImageContent>
+
+---
+
+## 5. ImageRight (Image on Right, Text on Left)
+
+Create engaging layouts with images on the right and content on the left using the ImageRight component.
+
+### Syntax
+
+```jsx
+<ImageRight>
+  <ImgGallery>![Alt text](image-url)</ImgGallery>
+  <Content>## Your Heading Your content here</Content>
+</ImageRight>
+```
+
+### Components
+
+- **ImageRight**: Container component
+- **ImgGallery**: Wraps the image(s)
+- **Content**: Wraps the text content (supports Markdown)
+
+### Features
+
+- **Responsive**: Stacks vertically on mobile
+- **Markdown Support**: Use full markdown in Content component
+- **Multiple Images**: Support vertical image galleries
+- **Equal Spacing**: Automatically balanced layout
+
+### Example
+
+<ImageRight>
+  <ImgGallery>
+    ![Desert landscape](https://loremflickr.com/640/480/desert?1)
+  </ImgGallery>
+  <ContentBlock>
+    ## The Desert Awaits Discover the vast and mysterious landscapes of the
+    desert. Experience endless horizons, unique wildlife, and stunning sunsets
+    that paint the sky in brilliant colors. Perfect for adventurers seeking
+    solitude and natural beauty.
+  </ContentBlock>
+</ImageRight>
+
+---
+
+## 6. ImageLeft (Image on Left, Text on Right)
+
+Create balanced layouts with images on the left and content on the right.
+
+### Syntax
+
+```jsx
+<ImageLeft>
+  <ImgGallery>![Alt text](image-url)</ImgGallery>
+  <ContentBlock>## Your Heading Your content here</ContentBlock>
+</ImageLeft>
+```
+
+### Example
+
+<ImageLeft>
+  <ImgGallery>
+    ![Tranquil lake](https://loremflickr.com/640/480/lake?1)
+  </ImgGallery>
+  <ContentBlock>
+    ## Tranquil Lakeside Find peace and relaxation by the calm waters of
+    pristine mountain lakes. Listen to gentle waves, watch wildlife, and breathe
+    in the fresh mountain air. A perfect escape from the hustle and bustle of
+    daily life.
+  </ContentBlock>
+</ImageLeft>
+
+---
+
+## 7. Multiple Images Layout
+
+Both ImageRight and ImageLeft support vertical galleries with multiple images.
+
+### Syntax for Multiple Images
+
+```jsx
+<ImageRight>
+  <ImgGallery>![Image 1](url-1) ![Image 2](url-2) ![Image 3](url-3)</ImgGallery>
+  <ContentBlock>Your content here</ContentBlock>
+</ImageRight>
+```
+
+### Example with Markdown Images
+
+<ImageRight>
+  <ImgGallery>
+    ![Desert panorama](https://loremflickr.com/640/480/city?5) ![Desert
+    sunset](https://loremflickr.com/640/480/city?6) ![Desert
+    wildlife](https://loremflickr.com/640/480/city?7)
+  </ImgGallery>
+  <ContentBlock>
+    ## Multiple Image Gallery Display multiple related images in a vertical
+    gallery. Perfect for: - Step-by-step tutorials - Before/after comparisons -
+    Product variations - Timeline visualizations Images stack beautifully and
+    maintain consistent sizing.
+  </ContentBlock>
+</ImageRight>
+
+### Example with HTML Images
+
+<ImageLeft>
+  <ImgGallery>
+    <img src="https://loremflickr.com/640/480/city?8" alt="City skyline at dawn" />
+    <img src="https://loremflickr.com/640/480/city?9" alt="City streets at night" />
+    <img src="https://loremflickr.com/640/480/city?10" alt="City architecture" />
+  </ImgGallery>
+  <ContentBlock>
+    ## HTML Images Work Too
+
+    You can use either Markdown image syntax or regular HTML `<img>` tags. Both work perfectly!
+
+    **Benefits of HTML syntax:**
+    - More control over attributes
+    - Easier to add custom classes
+    - Direct width/height specification
+    - Additional data attributes
+
+  </ContentBlock>
+</ImageLeft>
+
+---

@@ -1,0 +1,51 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["img-gallery", className]}>
+  <slot />
+</div>
+
+<style>
+  .img-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .img-gallery :global(img) {
+    width: 100%;
+    height: auto;
+    min-height: 150px;
+    max-height: 250px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+  }
+
+  .img-gallery :global(p) {
+    margin: 0;
+  }
+
+  .img-gallery :global(p img) {
+    width: 100%;
+  }
+
+  /* 當只有一張圖片時，不使用 grid */
+  .img-gallery:has(> :only-child) {
+    display: block;
+  }
+
+  .img-gallery:has(> :only-child) :global(img) {
+    max-height: none;
+  }
+
+  @media (max-width: 768px) {
+    .img-gallery {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

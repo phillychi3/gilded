@@ -1,0 +1,35 @@
+---
+import ThemeToggle from "./ThemeToggle.svelte";
+import { COPYRIGHT_HOLDER } from "../config";
+const today = new Date();
+---
+
+<footer>
+  <div class="footer-content">
+    <div class="copyright">
+      &copy; {today.getFullYear()}
+      {COPYRIGHT_HOLDER}. All rights reserved.
+    </div>
+    <ThemeToggle client:load />
+  </div>
+</footer>
+<style>
+  footer {
+    padding: 2em 1em 6em 1em;
+    background: var(--bg-gradient);
+    border-top: 1px solid var(--border-color);
+    color: rgb(var(--gray));
+    text-align: center;
+    z-index: 10;
+  }
+  .footer-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2em;
+    margin-bottom: 1em;
+  }
+  .copyright {
+    color: rgb(var(--gray));
+  }
+</style>

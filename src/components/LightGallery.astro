@@ -1,0 +1,189 @@
+---
+import "lightgallery/css/lightgallery-bundle.css";
+import "swiper/css";
+import "swiper/css/navigation";
+
+export interface Props {
+  id?: string;
+  images?: Array<{
+    src: string;
+    thumb?: string;
+    alt?: string;
+    subHtml?: string;
+  }>;
+  useSwiper?: boolean;
+}
+
+const {
+  id = "lg-" + Math.floor(Math.random() * 1000000),
+  images = [],
+  useSwiper = true,
+} = Astro.props;
+
+const swiperId = `swiper-${id}`;
+---
+
+{
+  useSwiper ? (
+    <div class="swiper" id={swiperId}>
+      <div class="swiper-wrapper" id={id}>
+        {images.length > 0 ? (
+          images.map((img) => (
+            <a
+              href={img.src}
+              data-lg-size="1600-1600"
+              data-sub-html={img.subHtml || ""}
+              class="swiper-slide"
+            >
+              <img src={img.thumb || img.src} alt={img.alt || ""} />
+            </a>
+          ))
+        ) : (
+          <slot />
+        )}
+      </div>
+      <div class="swiper-button-prev" />
+      <div class="swiper-button-next" />
+    </div>
+  ) : (
+    <light-gallery id={id} data-images={JSON.stringify(images)}>
+      {images.length > 0 ? (
+        images.map((img) => (
+          <a href={img.src} data-sub-html={img.subHtml || ""}>
+            <img src={img.thumb || img.src} alt={img.alt || ""} class=" object-cover"/>
+          </a>
+        ))
+      ) : (
+        <slot />
+      )}
+    </light-gallery>
+  )
+}
+
+<script>
+  import lightGallery from "lightgallery";
+  import type { LightGallery } from "lightgallery/lightgallery";
+  import type { LightGallerySettings } from "lightgallery/lg-settings";
+  import Swiper from "swiper";
+  import { Navigation } from "swiper/modules";
+
+  async function createLightGallery(
+    element: HTMLElement,
+    options: LightGallerySettings
+  ): Promise<LightGallery | undefined> {
+    if (!element) return undefined;
+
+    const [thumbnailPlugin, zoomPlugin] = await Promise.all([
+      import("lightgallery/plugins/thumbnail"),
+      import("lightgallery/plugins/zoom"),
+    ]);
+
+    options.plugins = [thumbnailPlugin.default, zoomPlugin.default];
+
+    return lightGallery(element, options);
+  }
+
+  // 初始化所有 Swiper + LightGallery
+  function initSwiperGalleries() {
+    const swiperElements = document.querySelectorAll(".swiper");
+
+    swiperElements.forEach((swiperEl) => {
+      const swiperId = swiperEl.id;
+      const lgElement = swiperEl.querySelector(".swiper-wrapper");
+
+      if (!lgElement || !lgElement.id) return;
+
+      const swiper = new Swiper(`#${swiperId}`, {
+        modules: [Navigation],
+        navigation: {
+          nextEl: ".swiper-button-next",
+          prevEl: ".swiper-button-prev",
+        },
+        on: {
+          init: async function () {
+            const lg = await createLightGallery(lgElement as HTMLElement, {
+              thumbnail: true,
+              animateThumb: true,
+              zoomFromOrigin: false,
+              allowMediaOverlap: true,
+              toggleThumb: true,
+            });
+
+            lgElement.addEventListener("lgBeforeClose", () => {
+              if (lg) {
+                swiper.slideTo(lg.index, 0);
+              }
+            });
+          },
+        },
+      });
+    });
+  }
+
+  // 非 Swiper 的 LightGallery Web Component
+  class LightGalleryElement extends HTMLElement {
+    gallery: Promise<LightGallery | undefined> | undefined;
+
+    constructor() {
+      super();
+      this.gallery = undefined;
+    }
+
+    connectedCallback() {
+      const options: LightGallerySettings = {
+        thumbnail: true,
+        animateThumb: true,
+        zoomFromOrigin: false,
+        allowMediaOverlap: true,
+        toggleThumb: true,
+      };
+
+      this.gallery = createLightGallery(this, options);
+    }
+
+    disconnectedCallback() {
+      this.gallery?.then((instance) => {
+        instance?.destroy();
+      });
+    }
+  }
+
+  if (!customElements.get("light-gallery")) {
+    customElements.define("light-gallery", LightGalleryElement);
+  }
+
+  // 初始化 Swiper galleries
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initSwiperGalleries);
+  } else {
+    initSwiperGalleries();
+  }
+</script>
+
+<style>
+  light-gallery {
+    display: block;
+  }
+
+  .swiper {
+    width: 100%;
+    height: auto;
+  }
+
+  .swiper-slide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .swiper-slide img {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .swiper-button-prev,
+  .swiper-button-next {
+    color: white;
+  }
+</style>

@@ -1,0 +1,514 @@
+---
+import { SITE_TITLE } from "../config";
+import HeaderLink from "./HeaderLink.astro";
+---
+
+<header class="header-container">
+  <div class="circle-border">
+    <nav class="nav-content">
+      <h2><a href="/">{SITE_TITLE}</a></h2>
+      <div class="internal-links">
+        <HeaderLink href="/">Home</HeaderLink>
+        <HeaderLink href="/about">About</HeaderLink>
+        <HeaderLink href="/archive">Archive</HeaderLink>
+        <HeaderLink href="/friends">Friends</HeaderLink>
+      </div>
+    </nav>
+  </div>
+  <div class="center-name">
+    <h2><a href="/">{SITE_TITLE}</a></h2>
+  </div>
+
+  <!-- Mobile Title -->
+  <div class="mobile-title">
+    <h2><a href="/">{SITE_TITLE}</a></h2>
+  </div>
+
+  <!-- Mobile Menu Button -->
+  <button class="mobile-menu-btn" aria-label="Menu">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </button>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-menu-overlay">
+    <nav class="mobile-nav-content">
+      <HeaderLink href="/">Home</HeaderLink>
+      <HeaderLink href="/about">About</HeaderLink>
+      <HeaderLink href="/archive">Archive</HeaderLink>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // 滾動效果
+  let lastScrollTop = 0;
+  let isScrollingDown = false;
+  const header = document.querySelector(".header-container");
+  const scrollThreshold = 100; // 滾動閾值
+  const nowpath = window.location.pathname;
+  if (nowpath.startsWith("/blog/")) {
+    header?.classList.add("hidden-all");
+  }
+
+  function handleScroll() {
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+    // 判斷滾動方向
+    isScrollingDown = scrollTop > lastScrollTop;
+
+    // 狀態管理
+    if (scrollTop <= 50) {
+      // 在頂端：顯示 circle-border，隱藏 center-name
+      header?.classList.remove("scrolled-down");
+      header?.classList.add("at-top");
+    } else if (isScrollingDown && scrollTop > scrollThreshold) {
+      // 向下滾動且超過閾值：隱藏 circle-border，顯示 center-name
+      header?.classList.remove("at-top");
+      header?.classList.add("scrolled-down");
+    } else if (!isScrollingDown && scrollTop > 50) {
+      // 向上滾動且不在頂端：顯示完整的 header-container 和 circle-border
+      header?.classList.remove("at-top", "scrolled-down");
+    }
+
+    lastScrollTop = scrollTop;
+  }
+
+  // 防抖處理
+  let ticking = false;
+  function requestScrollUpdate() {
+    if (!ticking) {
+      requestAnimationFrame(handleScroll);
+      ticking = true;
+      setTimeout(() => {
+        ticking = false;
+      }, 16);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate);
+
+  // 初始化狀態
+  handleScroll();
+
+  // Mobile Menu Toggle
+  const mobileMenuBtn = document.querySelector(".mobile-menu-btn");
+  const mobileMenuOverlay = document.querySelector(".mobile-menu-overlay");
+
+  mobileMenuBtn?.addEventListener("click", () => {
+    mobileMenuOverlay?.classList.toggle("active");
+    mobileMenuBtn?.classList.toggle("active");
+    document.body.style.overflow = mobileMenuOverlay?.classList.contains(
+      "active"
+    )
+      ? "hidden"
+      : "";
+  });
+
+  // Close menu when clicking a link
+  const mobileLinks = document.querySelectorAll(".mobile-nav-content a");
+  mobileLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      mobileMenuOverlay?.classList.remove("active");
+      mobileMenuBtn?.classList.remove("active");
+      document.body.style.overflow = "";
+    });
+  });
+</script>
+<style>
+  .hidden-all {
+    display: none;
+  }
+  .header-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* 圓形邊框容器 - 包含導航連結 */
+  .circle-border {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    max-width: 600px;
+    min-width: 300px;
+    padding: 0.5rem 2rem;
+
+    backdrop-filter: blur(15px);
+    border-radius: 50px;
+    box-shadow: var(--box-shadow);
+    border: 1px solid var(--border-color-strong);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* 中間名稱容器 */
+  .center-name {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* 頂端狀態 - 顯示 circle-border */
+  .header-container.at-top {
+    height: 60px;
+    background: transparent;
+  }
+
+  .header-container.at-top .circle-border {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .header-container.at-top .center-name {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* 向下滾動狀態 - 只顯示 center-name */
+  .header-container.scrolled-down {
+    height: 60px;
+    background: transparent;
+  }
+
+  .header-container.scrolled-down .circle-border {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%) translateY(-20px);
+  }
+
+  .header-container.scrolled-down .center-name {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* 向上滾動狀態 - 顯示完整的玻璃效果背景和 circle-border */
+  .header-container.scrolled-up {
+    height: 60px;
+
+    backdrop-filter: blur(20px);
+  }
+
+  .header-container.scrolled-up .circle-border {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+    background: var(--menu-bg);
+  }
+
+  .header-container.scrolled-up .center-name {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* 導航內容 */
+  .nav-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  /* 標題樣式 */
+  h2 {
+    margin: 0;
+    font-size: 1.1em;
+    font-weight: 600;
+  }
+
+  h2 a,
+  h2 a.active {
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: inherit;
+    transition: all 0.2s ease;
+  }
+
+  h2 a:hover {
+    color: var(--accent);
+    text-shadow: var(--text-shadow-glow);
+  }
+
+  /* 連結樣式 */
+  .nav-content a:not(h2 a) {
+    padding: 0.2rem 0.5rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: 20px;
+    transition: all 0.2s ease;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .nav-content a:not(h2 a):hover {
+    color: var(--accent);
+  }
+
+  .nav-content a.active:not(h2 a) {
+    color: var(--accent);
+  }
+
+  /* 內部連結 */
+  .internal-links {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  /* 社交連結 */
+  .social-links {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .social-links a {
+    padding: 0.5rem !important;
+    border-radius: 50% !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+  }
+
+  .social-links a:hover {
+    background: var(--bg-hover) !important;
+  }
+
+  .social-links svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .center-name h2 {
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  .center-name h2 a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .center-name h2 a:hover {
+    color: var(--accent);
+  }
+
+  /* Mobile Menu Button Styles */
+  .mobile-menu-btn {
+    display: none;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  .mobile-title {
+    display: none;
+  }
+
+  .mobile-menu-overlay {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    background: var(--menu-bg);
+    backdrop-filter: blur(20px);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0 3rem 0;
+    border-radius: 20px 20px 0 0;
+    border-top: 1px solid var(--border-color-strong);
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    visibility: visible;
+  }
+
+  .mobile-menu-overlay.active {
+    transform: translateY(0);
+  }
+
+  .mobile-nav-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    text-align: center;
+    width: 100%;
+  }
+
+  .mobile-nav-content a {
+    font-size: 1.2rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+    padding: 0.5rem;
+    display: block;
+  }
+
+  .mobile-nav-content a:hover {
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  /* 響應式設計 */
+  @media (max-width: 768px) {
+    .circle-border {
+      display: none;
+    }
+
+    .center-name {
+      display: none;
+    }
+
+    /* Mobile Title */
+    .mobile-title {
+      display: block;
+      position: absolute;
+      top: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      padding: 0.5rem 1rem;
+      background: var(--bg-secondary);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid var(--border-color-light);
+    }
+
+    .mobile-title h2 {
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .mobile-title h2 a {
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .header-container.at-top .mobile-title {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Show mobile menu button */
+    .mobile-menu-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      left: auto;
+      transform: none;
+      width: 40px;
+      height: 40px;
+      background: var(--bg-secondary);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color-strong);
+      border-radius: 50%;
+      color: var(--text-primary);
+      cursor: pointer;
+      z-index: 1001;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .mobile-menu-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Only show button when at top */
+    .header-container.at-top .mobile-menu-btn {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Ensure button stays visible when menu is open */
+    .mobile-menu-btn.active {
+      opacity: 1 !important;
+      visibility: visible !important;
+      background: var(--accent-bg);
+      border-color: var(--accent);
+    }
+
+    .internal-links {
+      gap: 0.1rem;
+    }
+
+    .nav-content a:not(h2 a) {
+      padding: 0.5rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .social-links {
+      gap: 0.1rem;
+    }
+
+    .social-links a {
+      width: 32px;
+      height: 32px;
+    }
+
+    .social-links svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    h2 {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .circle-border {
+      min-width: 250px;
+      padding: 0.5rem 1.2rem;
+    }
+
+    .social-links {
+      display: none;
+    }
+
+    .nav-content a:not(h2 a) {
+      padding: 0.4rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    h2 {
+      font-size: 0.9rem;
+    }
+  }
+</style>

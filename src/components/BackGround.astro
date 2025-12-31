@@ -1,0 +1,12 @@
+---
+import { SITE_BACKGROUND } from "../config";
+import Imageadapter from "./Imageadapter.astro";
+---
+
+<Imageadapter
+  src={SITE_BACKGROUND}
+  width={1920}
+  height={1080}
+  alt="Background Image"
+  class="absolute inset-0 w-full h-full min-h-screen object-cover opacity-50 z-0"
+/>

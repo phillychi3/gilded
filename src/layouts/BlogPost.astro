@@ -1,0 +1,363 @@
+---
+import Imageadapter from "../components/Imageadapter.astro";
+import type { CollectionEntry } from "astro:content";
+import BaseHead from "../components/BaseHead.astro";
+import Footer from "../components/Footer.astro";
+import FormattedDate from "../components/FormattedDate.astro";
+import Header from "../components/Header.astro";
+import PostHeader from "../components/PostHeader.astro";
+import type { MarkdownHeading } from "astro";
+import LightGallery from "../components/LightGallery.astro";
+import { BLOG } from "../config";
+
+type Props = CollectionEntry<"blog">["data"] & {
+  headings?: MarkdownHeading[];
+  minutesRead?: string;
+};
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  heroImage,
+  headings,
+  minutesRead,
+} = Astro.props;
+
+const tocHeadings = headings?.filter((h) => h.depth <= 2) || [];
+---
+
+<html lang="en">
+  <head>
+    <BaseHead title={title} description={description} />
+    <style>
+      .proses {
+        max-width: 100%;
+        margin: auto;
+        color: rgb(var(--gray-dark));
+        border-radius: 16px;
+        padding: 1rem;
+      }
+
+      .Content {
+        background: var(--bg-gradient);
+        border-radius: 16px 16px 0 0;
+        position: relative;
+      }
+
+      /* .blur-place {
+        backdrop-filter: blur(10px);
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+      } */
+
+      .hero-image-bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0%,
+          rgba(0, 0, 0, 0.2) 30%,
+          rgba(0, 0, 0, 0.5) 60%,
+          rgba(0, 0, 0, 0.8) 100%
+        );
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
+        pointer-events: none;
+        mask-image: linear-gradient(
+          to bottom,
+          transparent 0%,
+          black 20%,
+          black 60%,
+          black 100%
+        );
+      }
+
+      @keyframes blur-gradient {
+        to {
+          backdrop-filter: blur(0) brightness(1);
+        }
+      }
+
+      .title {
+        margin-bottom: 2em;
+        padding: 1em 0;
+        text-align: center;
+        line-height: 1;
+      }
+      .title h1 {
+        margin: 0 0 0.5em 0;
+        color: var(--text-primary);
+        text-shadow: var(--text-shadow-subtle);
+      }
+      .date {
+        margin-bottom: 0.5em;
+        color: var(--accent);
+      }
+      .last-updated-on {
+        font-style: italic;
+        color: rgb(var(--gray));
+      }
+    </style>
+  </head>
+
+  <body>
+    <Header />
+    <PostHeader title={title} />
+
+    {
+      heroImage && (
+        <>
+          <div
+            class="fixed top-0 left-0 w-full h-screen z-0 hero-image-bg"
+            id="hero-background"
+          >
+            <Imageadapter
+              width={1920}
+              height={1080}
+              src={heroImage}
+              alt={title}
+              class="min-w-full min-h-full h-full object-cover"
+            />
+            <div
+              class="absolute inset-0"
+              style="
+              background: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(0, 0, 0, 0.1) 30%,
+                rgba(0, 0, 0, 0.3) 50%,
+                rgba(0, 0, 0, 0.5) 70%,
+                rgba(0, 0, 0, 0.7) 100%
+              );
+              backdrop-filter: blur(0px);
+            "
+            />
+            <div
+              class="absolute bottom-0 left-0 right-0 h-1/2"
+              style="
+              backdrop-filter: blur(8px);
+              mask-image: linear-gradient(to bottom, transparent, black);
+            "
+            />
+          </div>
+
+          <div class="sticky top-0 z-0 w-full" id="hero-image">
+            <div class="relative w-full h-[70vh] overflow-hidden">
+              <div class="absolute inset-0" />
+
+              <div class="absolute bottom-0 left-0 right-0 p-8">
+                <div class="max-w-[1600px] mx-auto">
+                  <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 drop-shadow-lg">
+                    {title}
+                  </h1>
+                  <div class="flex items-center gap-4 text-yellow-100">
+                    <FormattedDate date={pubDate} />
+                    {BLOG.showReadingTime && minutesRead && (
+                      <span class="text-sm opacity-80">· {minutesRead}</span>
+                    )}
+                    {updatedDate && (
+                      <span class="text-sm opacity-80">
+                        · Updated on <FormattedDate date={updatedDate} />
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )
+    }
+    {!heroImage && <div class="mb-6 lg:mb-0" />}
+
+    <div class="blur-place">
+      <div
+        class="Content relative z-10 mx-20 bg-[var(--bg-gradient)]"
+        id="content-area"
+      >
+        <div class="flex max-w-[1600px] mx-auto lg:p-8 gap-8">
+          <article class="flex-1 min-w-0">
+            <div class="proses" id="article-content">
+              {
+                !heroImage && (
+                  <div class="title">
+                    <div class="date">
+                      <FormattedDate date={pubDate} />
+                      {BLOG.showReadingTime && minutesRead && (
+                        <span class="ml-2 opacity-80">· {minutesRead}</span>
+                      )}
+                      {updatedDate && (
+                        <div class="last-updated-on">
+                          Last updated on <FormattedDate date={updatedDate} />
+                        </div>
+                      )}
+                    </div>
+                    <h1>{title}</h1>
+                    <hr />
+                  </div>
+                )
+              }
+              <slot />
+            </div>
+          </article>
+
+          {
+            BLOG.showTableOfContents && tocHeadings.length > 0 && (
+              <aside class="w-[280px] flex-shrink-0 hidden lg:block">
+                <nav class="sticky top-[100px] rounded-2xl p-4 backdrop-blur-sm border border-yellow-900/30 max-h-[calc(100vh-120px)] overflow-y-auto">
+                  <p class="text-lg font-semibold text-yellow-500 mb-4">
+                    Table of Contents
+                  </p>
+                  <ul class="list-none p-0 m-0 space-y-1">
+                    {tocHeadings.map((heading) => (
+                      <li>
+                        <a
+                          href={`#${heading.slug}`}
+                          data-heading-id={heading.slug}
+                          class:list={[
+                            "block no-underline rounded-lg text-sm transition-all duration-200 border-l-2 border-transparent hover:text-yellow-600 hover:bg-yellow-900/10 hover:border-yellow-600",
+                            heading.depth === 1
+                              ? "dark:text-gray-400 text-gray-600 py-2 px-3"
+                              : "dark:text-gray-300 text-gray-700 py-1.5 px-3 pl-6",
+                          ]}
+                        >
+                          {heading.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              </aside>
+            )
+          }
+        </div>
+      </div>
+    </div>
+    <div class="relative z-20">
+      <Footer />
+    </div>
+
+    <script>
+      function adjustContentMargin() {
+        const contentArea = document.getElementById("content-area");
+        if (!contentArea) return;
+
+        if (window.innerWidth < 768) {
+          contentArea.style.marginLeft = "0px";
+          contentArea.style.marginRight = "0px";
+          return;
+        }
+
+        const scrollY = window.scrollY;
+        const heroHeight = window.innerHeight * 0.7; // 70vh
+
+        let progress = Math.min(scrollY / heroHeight, 1);
+
+        progress = 1 - Math.pow(1 - progress, 3);
+
+        const maxMargin = 80;
+        const currentMargin = maxMargin * (1 - progress);
+
+        contentArea.style.marginLeft = `${currentMargin}px`;
+        contentArea.style.marginRight = `${currentMargin}px`;
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        adjustContentMargin();
+      });
+
+      window.addEventListener("scroll", () => {
+        adjustContentMargin();
+      });
+
+      window.addEventListener("resize", () => {
+        adjustContentMargin();
+      });
+
+      function highlightCurrentSection() {
+        const headings = Array.from(
+          document.querySelectorAll("#article-content h1, #article-content h2")
+        );
+        const tocLinks = document.querySelectorAll("aside nav a");
+
+        if (headings.length === 0 || tocLinks.length === 0) return;
+
+        let currentId = "";
+        const scrollPosition = window.scrollY + 150;
+
+        for (let i = headings.length - 1; i >= 0; i--) {
+          const heading = headings[i] as HTMLElement;
+          const headingTop =
+            heading.getBoundingClientRect().top + window.scrollY;
+
+          if (scrollPosition >= headingTop) {
+            currentId = heading.id;
+            break;
+          }
+        }
+
+        tocLinks.forEach((link) => {
+          const linkElement = link as HTMLAnchorElement;
+          const headingId = linkElement.dataset.headingId;
+          const isH1 = linkElement.getAttribute("href")?.includes("heading")
+            ? document.getElementById(headingId || "")?.tagName === "H1"
+            : linkElement.className.includes("pl-6") === false;
+
+          if (headingId === currentId) {
+            if (isH1) {
+              linkElement.className =
+                "block text-yellow-600 no-underline py-2 px-3 rounded-lg text-sm transition-all duration-200 border-l-2 border-yellow-600 bg-yellow-900/15 font-medium";
+            } else {
+              linkElement.className =
+                "block text-yellow-600 no-underline py-1.5 px-3 pl-6 rounded-lg text-sm transition-all duration-200 border-l-2 border-yellow-600 bg-yellow-900/15 font-medium";
+            }
+          } else {
+            if (isH1) {
+              linkElement.className =
+                "block dark:text-gray-300 text-gray-700 py-2 px-3 no-underline py-2 px-3 rounded-lg text-sm transition-all duration-200 border-l-2 border-transparent hover:text-yellow-600 hover:bg-yellow-900/10 hover:border-yellow-600";
+            } else {
+              linkElement.className =
+                "block dark:text-gray-400 text-gray-600 no-underline py-1.5 px-3 pl-6 rounded-lg text-sm transition-all duration-200 border-l-2 border-transparent hover:text-yellow-600 hover:bg-yellow-900/10 hover:border-yellow-600";
+            }
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        highlightCurrentSection();
+      });
+
+      let ticking = false;
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            highlightCurrentSection();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        const target = e.target as HTMLElement;
+        if (target.tagName === "A" && target.closest("aside nav")) {
+          e.preventDefault();
+          const id = target.dataset.headingId;
+          const element = document.getElementById(id || "");
+          if (element) {
+            const yOffset = -80;
+            const y =
+              element.getBoundingClientRect().top + window.scrollY + yOffset;
+            window.scrollTo({ top: y, behavior: "smooth" });
+          }
+        }
+      });
+    </script>
+
+    <!-- 隱藏的 LightGallery 組件以確保 script 和 CSS 被加載 -->
+    <LightGallery />
+  </body>
+</html>

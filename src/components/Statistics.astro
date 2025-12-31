@@ -1,0 +1,44 @@
+---
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("blog");
+
+const categories = new Set<string>();
+posts.forEach((post) => {
+  if (post.data.category) {
+    categories.add(post.data.category);
+  }
+});
+
+const tagCounts = new Set<string>();
+posts.forEach((post) => {
+  const tags = post.data.tags || [];
+  tags.forEach((tag: string) => {
+    tagCounts.add(tag);
+  });
+});
+
+const totalPosts = posts.length;
+const totalCategories = categories.size || 1;
+const totalTags = tagCounts.size;
+---
+
+<div class="rounded-2xl shadow-lg p-6 border border-yellow-900/30">
+  <h3 class="text-lg font-bold dark:text-gray-100 text-gray-800 mb-4">
+    統計資訊
+  </h3>
+  <div class="space-y-3">
+    <div class="flex justify-between items-center">
+      <span class="dark:text-gray-400 text-gray-600">總文章數</span>
+      <span class="font-bold text-yellow-500">{totalPosts}</span>
+    </div>
+    <div class="flex justify-between items-center">
+      <span class="dark:text-gray-400 text-gray-600">分類數</span>
+      <span class="font-bold text-yellow-500">{totalCategories}</span>
+    </div>
+    <div class="flex justify-between items-center">
+      <span class="dark:text-gray-400 text-gray-600">標籤數</span>
+      <span class="font-bold text-yellow-500">{totalTags}</span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,47 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["image-left-container", className]}>
+  <slot />
+</div>
+
+<style>
+  .image-left-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: center;
+    margin: 2rem 0;
+  }
+
+  .image-left-container :global(.img-gallery) {
+    order: 1;
+  }
+
+  .image-left-container :global(.content) {
+    order: 2;
+  }
+
+  .image-left-container :global(.img-gallery) {
+    /* 樣式由 ImgGallery 組件處理 */
+  }
+
+  @media (max-width: 768px) {
+    .image-left-container {
+      grid-template-columns: 1fr;
+    }
+
+    .image-left-container :global(.img-gallery) {
+      order: 1;
+    }
+
+    .image-left-container :global(.content) {
+      order: 2;
+    }
+  }
+</style>

@@ -1,0 +1,10 @@
+---
+import Layout from "../layouts/Other.astro";
+import Friend from "../components/Friends.svelte";
+import { FRIENDS } from "../config";
+---
+
+<Layout title="友情鏈接" description="我的朋友們">
+  <div class="mb-14"></div>
+  <Friend friends={FRIENDS} client:load />
+</Layout>
