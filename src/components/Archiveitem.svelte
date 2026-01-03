@@ -3,7 +3,7 @@
     id: string;
     data: {
       title: string;
-      pubDate: Date;
+      published: Date;
       description: string;
       category?: string;
       tags?: string[];
@@ -27,7 +27,7 @@
     const grouped: Record<string, Post[]> = {};
 
     posts.forEach((post) => {
-      const date = new Date(post.data.pubDate);
+      const date = new Date(post.data.published);
       const yearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
       if (!grouped[yearMonth]) {
         grouped[yearMonth] = [];
@@ -83,7 +83,7 @@
                 class="w-16 text-right flex-shrink-0 items-center justify-center flex"
               >
                 <div class="text-gray-400 text-sm text-center">
-                  {formatDay(post.data.pubDate)}日
+                  {formatDay(post.data.published)}日
                 </div>
               </div>
 

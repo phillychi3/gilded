@@ -4,7 +4,7 @@ import Archiveitem from "../components/Archiveitem.svelte";
 import { getCollection } from "astro:content";
 
 const posts = (await getCollection("blog")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  (a, b) => b.data.published.valueOf() - a.data.published.valueOf()
 );
 ---
 

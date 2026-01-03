@@ -1,8 +1,8 @@
 ---
 title: 'Complete Markdown Style Guide'
 description: 'A comprehensive guide to basic and advanced Markdown syntax for writing content in Astro'
-pubDate: 'Jun 19 2025'
-heroImage: 'VRChat_2024-10-01_23-09-48.747_1920x1080.png'
+published: 2025-12-31
+cover: 'VRChat_2024-10-01_23-09-48.747_1920x1080.png'
 ---
 
 # Complete Markdown Style Guide

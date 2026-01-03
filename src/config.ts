@@ -1,6 +1,5 @@
 export const SITE_TITLE = "Gilded";
 export const SITE_DESCRIPTION = "Gilded Demo Site";
-export const SITE_URL = "https://yourdomain.com";
 export const SITE_BACKGROUND = "VRChat_2025-04-08_23-54-06.047_3840x2160.png";
 export const COPYRIGHT_HOLDER = "白雲";
 

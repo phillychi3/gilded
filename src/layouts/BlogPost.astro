@@ -18,9 +18,9 @@ type Props = CollectionEntry<"blog">["data"] & {
 const {
   title,
   description,
-  pubDate,
+  published,
   updatedDate,
-  heroImage,
+  cover,
   headings,
   minutesRead,
 } = Astro.props;
@@ -30,7 +30,7 @@ const tocHeadings = headings?.filter((h) => h.depth <= 2) || [];
 
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead title={title} description={description} image={cover} />
     <style>
       .proses {
         max-width: 100%;
@@ -108,7 +108,7 @@ const tocHeadings = headings?.filter((h) => h.depth <= 2) || [];
     <PostHeader title={title} />
 
     {
-      heroImage && (
+      cover && (
         <>
           <div
             class="fixed top-0 left-0 w-full h-screen z-0 hero-image-bg"
@@ -117,7 +117,7 @@ const tocHeadings = headings?.filter((h) => h.depth <= 2) || [];
             <Imageadapter
               width={1920}
               height={1080}
-              src={heroImage}
+              src={cover}
               alt={title}
               class="min-w-full min-h-full h-full object-cover"
             />
@@ -154,7 +154,7 @@ const tocHeadings = headings?.filter((h) => h.depth <= 2) || [];
                     {title}
                   </h1>
                   <div class="flex items-center gap-4 text-yellow-100">
-                    <FormattedDate date={pubDate} />
+                    <FormattedDate date={published} />
                     {BLOG.showReadingTime && minutesRead && (
                       <span class="text-sm opacity-80">· {minutesRead}</span>
                     )}
@@ -171,7 +171,7 @@ const tocHeadings = headings?.filter((h) => h.depth <= 2) || [];
         </>
       )
     }
-    {!heroImage && <div class="mb-6 lg:mb-0" />}
+    {!cover && <div class="mb-6 lg:mb-0" />}
 
     <div class="blur-place">
       <div
@@ -182,10 +182,10 @@ const tocHeadings = headings?.filter((h) => h.depth <= 2) || [];
           <article class="flex-1 min-w-0">
             <div class="proses" id="article-content">
               {
-                !heroImage && (
+                !cover && (
                   <div class="title">
                     <div class="date">
-                      <FormattedDate date={pubDate} />
+                      <FormattedDate date={published} />
                       {BLOG.showReadingTime && minutesRead && (
                         <span class="ml-2 opacity-80">· {minutesRead}</span>
                       )}

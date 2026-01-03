@@ -1,7 +1,7 @@
 ---
 title: 'Markdown Custom Directive Guide'
 description: 'A comprehensive guide to using all custom directive extensions in .md files'
-pubDate: 'Jul 08 2025'
+published: 2025-12-30
 ---
 
 # Markdown Custom Directive Complete Guide
