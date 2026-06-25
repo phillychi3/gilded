@@ -29,7 +29,8 @@
   --gray-light: 40, 40, 40;
   --gray-dark: 220, 220, 220;
   --gray-gradient: rgba(15, 15, 15, 95%), #0a0a0a;
-  --box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3),
+  --box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3),
     0 16px 32px rgba(0, 0, 0, 0.2), 0 0 40px rgba(212, 175, 55, 0.1);
   --bg-gradient: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
   --bg-primary: rgba(20, 20, 20, 0.6);
@@ -69,7 +70,8 @@
   --gray-light: 230, 230, 230;
   --gray-dark: 40, 40, 40;
   --gray-gradient: rgba(250, 250, 250, 95%), #ffffff;
-  --box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.05),
+  --box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.05),
     0 16px 32px rgba(0, 0, 0, 0.03), 0 0 40px rgba(212, 175, 55, 0.05);
   --bg-gradient: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 50%, #f0f0f0 100%);
   --bg-primary: rgba(255, 255, 255, 0.8);
@@ -135,10 +137,90 @@ body {
   color: rgb(var(--gray-dark));
   font-size: 20px;
   line-height: 1.7;
-  transition: background 0.3s ease, color 0.3s ease;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
 }
 main {
   max-width: calc(100% - 2em);
   margin: auto;
   padding: 3em 1em;
+}
+
+.expressive-code .frame .header {
+  display: flex !important;
+  min-height: 2rem;
+  padding-inline-end: 2.75rem !important;
+}
+
+.expressive-code .frame:not(.has-title):not(.is-terminal) .header {
+  background: var(--ec-frm-edTabBarBg);
+  padding-block: var(--ec-uiPadBlk, 0.25rem);
+  border: var(--ec-brdWd, 1.5px) solid var(--ec-brdCol);
+  border-top-left-radius: var(--header-border-radius);
+  border-top-right-radius: var(--header-border-radius);
+  border-bottom: none;
+}
+
+.expressive-code .frame:not(.has-title):not(.is-terminal) pre,
+.expressive-code .frame:not(.has-title):not(.is-terminal) code {
+  border-top: none !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+
+.expressive-code .copy {
+  inset-block-start: 0 !important;
+  height: 1.85rem;
+  align-items: center;
+}
+
+.expressive-code .copy button {
+  height: 1.5rem !important;
+  width: 1.5rem !important;
+  border-radius: 8px !important;
+  transition:
+    opacity 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease !important;
+}
+
+@media (hover: hover) {
+  .expressive-code .copy button {
+    opacity: 0.55 !important;
+    height: 1.5rem !important;
+    width: 1.5rem !important;
+  }
+
+  .expressive-code .frame:hover .copy button:not(:hover),
+  .expressive-code
+    .frame:focus-within
+    :focus-visible
+    ~ .copy
+    button:not(:hover) {
+    opacity: 0.75 !important;
+  }
+}
+
+.expressive-code .copy button:hover,
+.expressive-code .copy button:focus-visible {
+  opacity: 1 !important;
+  background: rgba(212, 175, 55, 0.15) !important;
+  border-color: rgba(212, 175, 55, 0.55) !important;
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.2) !important;
+}
+
+.expressive-code .copy .feedback.show ~ button {
+  opacity: 1 !important;
+  border-color: #d4af37 !important;
+  background: rgba(212, 175, 55, 0.2) !important;
+}
+
+.expressive-code .ec-line:first-child .code {
+  padding-inline-end: var(--ec-codPadInl) !important;
+}
+
+.expressive-code {
+  margin-bottom: 4px;
 }

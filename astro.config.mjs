@@ -15,10 +15,36 @@ import { remarkImageLayouts } from "./src/plugins/remark-image-layouts.mjs";
 import { rehypeLightGallery } from "./src/plugins/rehype-lightgallery.mjs";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 
+import expressiveCode from "astro-expressive-code";
+
 // https://astro.build/config
 export default defineConfig({
-  site: "https://example.com",
-  integrations: [mdx(), sitemap(), svelte()],
+  site: "https://blog.cloudowo.com",
+  integrations: [
+    expressiveCode({
+      themes: ["ayu-dark", "one-light"],
+      useDarkModeMediaQuery: false,
+      themeCssSelector: (theme) =>
+        theme.type === "dark"
+          ? ":root:not([data-theme='light'])"
+          : ":root[data-theme='light']",
+      styleOverrides: {
+        borderColor: ({ theme }) =>
+          theme.type === "dark"
+            ? "rgba(212, 175, 55, 0.2)"
+            : "rgba(212, 175, 55, 0.3)",
+        borderRadius: "10px",
+        frames: {
+          editorActiveTabIndicatorTopColor: "#d4af37",
+          tooltipSuccessBackground: "#d4af37",
+          tooltipSuccessForeground: "#000",
+        },
+      },
+    }),
+    mdx(),
+    sitemap(),
+    svelte(),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

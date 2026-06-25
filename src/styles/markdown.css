@@ -180,6 +180,7 @@
 
 .md-class pre {
   overflow: hidden !important;
+  overflow-x: auto !important;
 }
 
 .md-class span.line {
